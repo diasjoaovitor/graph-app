@@ -77,3 +77,23 @@ it('mostra erros de arquivo inválido e de nó inexistente', async () => {
 
   expect(screen.getByRole('alert')).toHaveTextContent('"X" não existe')
 })
+
+it('busca com o Dijkstra e limpa o erro ao trocar de algoritmo', async () => {
+  render(<App />)
+
+  await userEvent.upload(
+    screen.getByLabelText('Carregar Grafo'),
+    new File(['{"routes":[["A","B"]],"cost":[-1]}'], 'grafo.json', {
+      type: 'application/json'
+    })
+  )
+  await screen.findByTestId('canvas')
+
+  const select = screen.getByLabelText('Algoritmo de busca')
+  await userEvent.selectOptions(select, 'Dijkstra')
+  await searchPath('A', 'B')
+  expect(screen.getByRole('alert')).toHaveTextContent('custos negativos')
+
+  await userEvent.selectOptions(select, 'BFS')
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+})

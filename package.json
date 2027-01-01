@@ -2,7 +2,7 @@
   "name": "graph-app",
   "version": "2.0.0",
   "private": true,
-  "description": "Aplicação web que desenha grafos e realiza buscas em largura (BFS) e em profundidade (DFS)",
+  "description": "Aplicação web que desenha grafos e realiza buscas em largura (BFS), em profundidade (DFS) e de menor custo (Dijkstra)",
   "repository": "https://github.com/diasjoaovitor/graph-app.git",
   "author": "João Vitor Dias <jvitordiass@outlook.com>",
   "license": "MIT",

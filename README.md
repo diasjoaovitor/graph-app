@@ -1,6 +1,8 @@
 # Graph App
 
-Aplicação web que desenha grafos e realiza buscas em largura (BFS) e em profundidade (DFS), mostrando o caminho encontrado, o custo total e a ordem em que os nós foram expandidos.
+Aplicação web que desenha grafos e realiza buscas em largura (BFS), em profundidade (DFS) e de menor custo (Dijkstra), mostrando o caminho encontrado, o custo total e a ordem em que os nós foram expandidos.
+
+**[Acesse o app](https://diasjoaovitor.github.io/graph-app/)**
 
 <p align="center">
   <img src=".github/screenshot.png" alt="Graph App com um dígrafo desenhado e o resultado de uma busca" width="700">
@@ -17,12 +19,14 @@ Aplicação web que desenha grafos e realiza buscas em largura (BFS) e em profun
 ## Como usar
 
 1. Clique em **Criar Grafo** e informe a origem e o destino de cada rota. Marque **Dígrafo** para que as rotas tenham direção e **Custo** para atribuir um peso a cada uma.
-2. Escolha o algoritmo, **BFS** ou **DFS**.
+2. Escolha o algoritmo, **BFS**, **DFS** ou **Dijkstra**.
 3. Informe a origem e o destino do caminho e clique em **Buscar**.
 
 Os nós do desenho podem ser arrastados.
 
-O BFS encontra o caminho com o menor número de arestas. Nenhum dos dois algoritmos procura o caminho de menor custo: o valor exibido é a soma dos custos do caminho encontrado.
+O BFS encontra o caminho com o menor número de arestas e o Dijkstra, o de menor custo. O DFS encontra um caminho qualquer. O valor exibido é sempre a soma dos custos do caminho encontrado.
+
+O Dijkstra não aceita custos negativos. Para comparar os três algoritmos, carregue o [exemplo de menor custo](examples/menor-custo.json) e busque de `A` até `D`.
 
 ### Carregar de um arquivo
 
