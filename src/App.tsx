@@ -105,10 +105,12 @@ export const App = () => {
             onChange={(event) => {
               setAlgorithm(event.target.value as Algorithm)
               setResult(null)
+              setError('')
             }}
           >
             <option value="bfs">BFS</option>
             <option value="dfs">DFS</option>
+            <option value="dijkstra">Dijkstra</option>
           </select>
           <a href={`${REPOSITORY}#como-usar`} target="_blank" rel="noreferrer">
             Instruções

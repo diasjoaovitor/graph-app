@@ -9,10 +9,10 @@ export type Graph = {
   directed: boolean
 }
 
-export type Algorithm = 'bfs' | 'dfs'
+export type Algorithm = 'bfs' | 'dfs' | 'dijkstra'
 
 export type SearchResult = {
-  /** Nós na ordem em que foram descobertos. */
+  /** Nós na ordem em que foram descobertos ou, no Dijkstra, finalizados. */
   expandedNodes: string[]
   /** `null` quando não existe caminho até o destino. */
   path: string[] | null
@@ -75,7 +75,42 @@ const dfs = (list: AdjacencyList, origin: string, destination: string) => {
   return discovered
 }
 
-const algorithms = { bfs, dfs }
+const dijkstra = (list: AdjacencyList, origin: string, destination: string) => {
+  if ([...list.values()].flat().some(({ cost }) => cost < 0)) {
+    throw new Error('O Dijkstra não aceita custos negativos.')
+  }
+
+  const discovered: Discovered = new Map()
+  /** Nós alcançados cujo menor custo ainda não é definitivo. */
+  const frontier = new Map<
+    string,
+    { previous: Neighbor | null; total: number }
+  >([[origin, { previous: null, total: 0 }]])
+
+  while (frontier.size) {
+    // Em caso de empate, fica o nó que foi alcançado primeiro.
+    const [current, { previous, total }] = [...frontier].reduce((a, b) =>
+      b[1].total < a[1].total ? b : a
+    )
+    frontier.delete(current)
+    discovered.set(current, previous)
+    if (current === destination) break
+
+    for (const { node, cost } of list.get(current)!) {
+      if (discovered.has(node)) continue
+      const known = frontier.get(node)
+      if (known && known.total <= total + cost) continue
+      frontier.set(node, {
+        previous: { node: current, cost },
+        total: total + cost
+      })
+    }
+  }
+
+  return discovered
+}
+
+const algorithms = { bfs, dfs, dijkstra }
 
 export const search = (
   graph: Graph,
