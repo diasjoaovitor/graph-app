@@ -5,7 +5,7 @@ Aplicação web que desenha grafos e realiza buscas em largura (BFS), em profund
 **[Acesse o app](https://diasjoaovitor.github.io/graph-app/)**
 
 <p align="center">
-  <img src=".github/screenshot.png" alt="Graph App com um dígrafo desenhado e o resultado de uma busca" width="700">
+  <img src=".github/screenshot.png" alt="Graph App com o caminho de menor custo destacado em um dígrafo" width="700">
 </p>
 
 ## Tecnologias

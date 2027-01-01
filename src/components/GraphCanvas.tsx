@@ -1,4 +1,4 @@
-import { Graph as G6Graph } from '@antv/g6'
+import { Graph as G6Graph, GraphEvent } from '@antv/g6'
 import { useEffect, useRef } from 'react'
 
 import {
@@ -89,7 +89,13 @@ const GraphCanvas = ({ graph, result, step }: Props) => {
     rendered.current = new Promise((resolve) => {
       timer = setTimeout(() => {
         canvas.render().then(
-          () => resolve(canvas),
+          () => {
+            // O `autoResize` muda o tamanho do canvas, mas não reenquadra.
+            canvas.on(GraphEvent.AFTER_SIZE_CHANGE, () => {
+              canvas.fitView().catch(console.error)
+            })
+            resolve(canvas)
+          },
           (error: unknown) => {
             if (!canvas.destroyed) console.error(error)
             resolve(null)
