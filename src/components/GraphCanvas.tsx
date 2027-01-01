@@ -1,12 +1,21 @@
 import { Graph as G6Graph } from '@antv/g6'
 import { useEffect, useRef } from 'react'
 
-import { getNodes, type Graph } from '@/lib/graph'
+import { getNodes, type Graph, type SearchResult } from '@/lib/graph'
 
-type Props = { graph: Graph }
+type Props = {
+  graph: Graph
+  /** Busca cujo caminho é destacado no desenho. */
+  result: SearchResult | null
+}
 
-const GraphCanvas = ({ graph }: Props) => {
+const HIGHLIGHT = '#c2410c'
+
+const getEdgeId = (index: number) => `edge-${index}`
+
+const GraphCanvas = ({ graph, result }: Props) => {
   const ref = useRef<HTMLDivElement>(null)
+  const rendered = useRef<Promise<G6Graph | null>>(null)
 
   useEffect(() => {
     const canvas = new G6Graph({
@@ -19,7 +28,7 @@ const GraphCanvas = ({ graph }: Props) => {
       data: {
         nodes: getNodes(graph).map((id) => ({ id })),
         edges: graph.edges.map(({ source, target, cost }, index) => ({
-          id: `edge-${index}`,
+          id: getEdgeId(index),
           source,
           target,
           style: { labelText: cost?.toString() ?? '' }
@@ -33,6 +42,9 @@ const GraphCanvas = ({ graph }: Props) => {
           labelText: ({ id }) => id,
           labelPlacement: 'center',
           labelFill: '#fff'
+        },
+        state: {
+          path: { fill: HIGHLIGHT }
         }
       },
       edge: {
@@ -43,6 +55,9 @@ const GraphCanvas = ({ graph }: Props) => {
           labelAutoRotate: false,
           labelBackground: true,
           labelBackgroundFill: '#ccc'
+        },
+        state: {
+          path: { stroke: HIGHLIGHT, lineWidth: 3 }
         }
       },
       transforms: ['process-parallel-edges'],
@@ -58,9 +73,16 @@ const GraphCanvas = ({ graph }: Props) => {
     })
 
     // Adiar a renderização evita que o StrictMode destrua o grafo no meio dela.
-    const timer = setTimeout(() => {
-      canvas.render().catch((error: unknown) => {
-        if (!canvas.destroyed) console.error(error)
+    let timer: ReturnType<typeof setTimeout>
+    rendered.current = new Promise((resolve) => {
+      timer = setTimeout(() => {
+        canvas.render().then(
+          () => resolve(canvas),
+          (error: unknown) => {
+            if (!canvas.destroyed) console.error(error)
+            resolve(null)
+          }
+        )
       })
     })
 
@@ -69,6 +91,38 @@ const GraphCanvas = ({ graph }: Props) => {
       canvas.destroy()
     }
   }, [graph])
+
+  useEffect(() => {
+    let isCurrent = true
+
+    const highlight = async () => {
+      // O estado só pode ser aplicado depois que os elementos existem.
+      const canvas = await rendered.current
+      if (!isCurrent || !canvas || canvas.destroyed) return
+
+      const path = new Set(result?.path)
+      const pathEdges = new Set(result?.pathEdges)
+
+      await canvas.setElementState(
+        Object.fromEntries([
+          ...getNodes(graph).map((id) => [id, path.has(id) ? ['path'] : []]),
+          ...graph.edges.map((_, index) => [
+            getEdgeId(index),
+            pathEdges.has(index) ? ['path'] : []
+          ])
+        ]),
+        false
+      )
+    }
+
+    highlight().catch((error: unknown) => {
+      if (isCurrent) console.error(error)
+    })
+
+    return () => {
+      isCurrent = false
+    }
+  }, [graph, result])
 
   return (
     <div

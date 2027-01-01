@@ -23,6 +23,7 @@ describe.each<Algorithm>(['bfs', 'dfs', 'dijkstra'])('%s', (algorithm) => {
   it('encontra o caminho e soma os custos', () => {
     expect(search(digraph, algorithm, 'A', 'E')).toMatchObject({
       path: ['A', 'B', 'D', 'E'],
+      pathEdges: [0, 2, 4],
       totalCost: 9
     })
   })
@@ -30,6 +31,7 @@ describe.each<Algorithm>(['bfs', 'dfs', 'dijkstra'])('%s', (algorithm) => {
   it('soma o custo de arestas percorridas no sentido inverso', () => {
     expect(search(graph, algorithm, 'E', 'A')).toMatchObject({
       path: ['E', 'D', 'B', 'A'],
+      pathEdges: [4, 2, 0],
       totalCost: 9
     })
   })
@@ -38,6 +40,7 @@ describe.each<Algorithm>(['bfs', 'dfs', 'dijkstra'])('%s', (algorithm) => {
     expect(search(digraph, algorithm, 'E', 'A')).toEqual({
       expandedNodes: ['E'],
       path: null,
+      pathEdges: [],
       totalCost: 0
     })
   })
@@ -52,6 +55,7 @@ describe.each<Algorithm>(['bfs', 'dfs', 'dijkstra'])('%s', (algorithm) => {
     expect(search(graph, algorithm, 'A', 'A')).toEqual({
       expandedNodes: ['A'],
       path: ['A'],
+      pathEdges: [],
       totalCost: 0
     })
   })
@@ -118,7 +122,10 @@ it('Dijkstra escolhe a rota mais barata entre os mesmos nós', () => {
     ]
   }
 
-  expect(search(parallel, 'dijkstra', 'A', 'B').totalCost).toBe(2)
+  expect(search(parallel, 'dijkstra', 'A', 'B')).toMatchObject({
+    pathEdges: [1],
+    totalCost: 2
+  })
 })
 
 it('Dijkstra encontra o caminho com menos arestas em grafos sem custo', () => {
