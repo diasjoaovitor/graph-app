@@ -22,7 +22,7 @@ Aplicação web que desenha grafos e realiza buscas em largura (BFS), em profund
 2. Escolha o algoritmo, **BFS**, **DFS** ou **Dijkstra**.
 3. Informe a origem e o destino do caminho e clique em **Buscar**.
 
-Os nós do desenho podem ser arrastados.
+O caminho encontrado é destacado no desenho, e os nós podem ser arrastados.
 
 O BFS encontra o caminho com o menor número de arestas e o Dijkstra, o de menor custo. O DFS encontra um caminho qualquer. O valor exibido é sempre a soma dos custos do caminho encontrado.
 

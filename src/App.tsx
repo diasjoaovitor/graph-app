@@ -121,7 +121,7 @@ export const App = () => {
           <div className="graph">
             {graph ? (
               <Suspense fallback={<p>Carregando…</p>}>
-                <GraphCanvas graph={graph} />
+                <GraphCanvas graph={graph} result={result} />
               </Suspense>
             ) : (
               <img src={placeholder} alt="Nenhum grafo criado" />

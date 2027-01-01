@@ -16,10 +16,12 @@ export type SearchResult = {
   expandedNodes: string[]
   /** `null` quando não existe caminho até o destino. */
   path: string[] | null
+  /** Índices, em `Graph.edges`, das arestas do caminho. */
+  pathEdges: number[]
   totalCost: number
 }
 
-type Neighbor = { node: string; cost: number }
+type Neighbor = { node: string; cost: number; edge: number }
 type AdjacencyList = Map<string, Neighbor[]>
 /** Para cada nó descoberto, de onde ele foi alcançado e a que custo. */
 type Discovered = Map<string, Neighbor | null>
@@ -31,9 +33,9 @@ export const getNodes = ({ edges }: Graph) => [
 const createAdjacencyList = (graph: Graph): AdjacencyList => {
   const list: AdjacencyList = new Map(getNodes(graph).map((node) => [node, []]))
 
-  for (const { source, target, cost = 0 } of graph.edges) {
-    list.get(source)!.push({ node: target, cost })
-    if (!graph.directed) list.get(target)!.push({ node: source, cost })
+  for (const [edge, { source, target, cost = 0 }] of graph.edges.entries()) {
+    list.get(source)!.push({ node: target, cost, edge })
+    if (!graph.directed) list.get(target)!.push({ node: source, cost, edge })
   }
 
   return list
@@ -47,9 +49,9 @@ const bfs = (list: AdjacencyList, origin: string, destination: string) => {
   for (const current of queue) {
     if (discovered.has(destination)) break
 
-    for (const { node, cost } of list.get(current)!) {
+    for (const { node, cost, edge } of list.get(current)!) {
       if (discovered.has(node)) continue
-      discovered.set(node, { node: current, cost })
+      discovered.set(node, { node: current, cost, edge })
       if (node === destination) break
       queue.push(node)
     }
@@ -62,10 +64,10 @@ const dfs = (list: AdjacencyList, origin: string, destination: string) => {
   const discovered: Discovered = new Map([[origin, null]])
 
   const visit = (current: string) => {
-    for (const { node, cost } of list.get(current)!) {
+    for (const { node, cost, edge } of list.get(current)!) {
       if (discovered.has(destination)) return
       if (discovered.has(node)) continue
-      discovered.set(node, { node: current, cost })
+      discovered.set(node, { node: current, cost, edge })
       visit(node)
     }
   }
@@ -96,12 +98,12 @@ const dijkstra = (list: AdjacencyList, origin: string, destination: string) => {
     discovered.set(current, previous)
     if (current === destination) break
 
-    for (const { node, cost } of list.get(current)!) {
+    for (const { node, cost, edge } of list.get(current)!) {
       if (discovered.has(node)) continue
       const known = frontier.get(node)
       if (known && known.total <= total + cost) continue
       frontier.set(node, {
-        previous: { node: current, cost },
+        previous: { node: current, cost, edge },
         total: total + cost
       })
     }
@@ -128,18 +130,20 @@ export const search = (
   const expandedNodes = [...discovered.keys()]
 
   if (!discovered.has(destination)) {
-    return { expandedNodes, path: null, totalCost: 0 }
+    return { expandedNodes, path: null, pathEdges: [], totalCost: 0 }
   }
 
   const path = [destination]
+  const pathEdges: number[] = []
   let totalCost = 0
   let previous = discovered.get(destination)
 
   while (previous) {
     path.unshift(previous.node)
+    pathEdges.unshift(previous.edge)
     totalCost += previous.cost
     previous = discovered.get(previous.node)
   }
 
-  return { expandedNodes, path, totalCost }
+  return { expandedNodes, path, pathEdges, totalCost }
 }
