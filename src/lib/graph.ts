@@ -21,6 +21,10 @@ export type SearchResult = {
   totalCost: number
 }
 
+/** Um passo para cada nó expandido e mais um para o resultado. */
+export const getLastStep = ({ expandedNodes }: SearchResult) =>
+  expandedNodes.length + 1
+
 type Neighbor = { node: string; cost: number; edge: number }
 type AdjacencyList = Map<string, Neighbor[]>
 /** Para cada nó descoberto, de onde ele foi alcançado e a que custo. */

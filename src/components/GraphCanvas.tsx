@@ -1,19 +1,29 @@
 import { Graph as G6Graph } from '@antv/g6'
 import { useEffect, useRef } from 'react'
 
-import { getNodes, type Graph, type SearchResult } from '@/lib/graph'
+import {
+  getLastStep,
+  getNodes,
+  type Graph,
+  type SearchResult
+} from '@/lib/graph'
 
 type Props = {
   graph: Graph
-  /** Busca cujo caminho é destacado no desenho. */
+  /** Busca destacada no desenho. */
   result: SearchResult | null
+  /** Passo da busca, de 1 até `getLastStep(result)`. */
+  step: number
 }
 
+// As mesmas cores estão na legenda, em `style.css`.
 const HIGHLIGHT = '#c2410c'
+const EXPANDED = '#1d4ed8'
+const CURRENT = '#6b21a8'
 
 const getEdgeId = (index: number) => `edge-${index}`
 
-const GraphCanvas = ({ graph, result }: Props) => {
+const GraphCanvas = ({ graph, result, step }: Props) => {
   const ref = useRef<HTMLDivElement>(null)
   const rendered = useRef<Promise<G6Graph | null>>(null)
 
@@ -44,6 +54,8 @@ const GraphCanvas = ({ graph, result }: Props) => {
           labelFill: '#fff'
         },
         state: {
+          expanded: { fill: EXPANDED },
+          current: { fill: CURRENT, lineWidth: 4 },
           path: { fill: HIGHLIGHT }
         }
       },
@@ -100,12 +112,21 @@ const GraphCanvas = ({ graph, result }: Props) => {
       const canvas = await rendered.current
       if (!isCurrent || !canvas || canvas.destroyed) return
 
-      const path = new Set(result?.path)
-      const pathEdges = new Set(result?.pathEdges)
+      const isFinished = result !== null && step === getLastStep(result)
+      const expanded = new Set(result?.expandedNodes.slice(0, step))
+      const path = new Set(isFinished ? result.path : null)
+      const pathEdges = new Set(isFinished ? result.pathEdges : null)
+
+      const getNodeState = (id: string) => {
+        if (path.has(id)) return ['path']
+        if (!isFinished && id === result?.expandedNodes[step - 1])
+          return ['current']
+        return expanded.has(id) ? ['expanded'] : []
+      }
 
       await canvas.setElementState(
         Object.fromEntries([
-          ...getNodes(graph).map((id) => [id, path.has(id) ? ['path'] : []]),
+          ...getNodes(graph).map((id) => [id, getNodeState(id)]),
           ...graph.edges.map((_, index) => [
             getEdgeId(index),
             pathEdges.has(index) ? ['path'] : []
@@ -122,7 +143,7 @@ const GraphCanvas = ({ graph, result }: Props) => {
     return () => {
       isCurrent = false
     }
-  }, [graph, result])
+  }, [graph, result, step])
 
   return (
     <div

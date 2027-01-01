@@ -7,8 +7,10 @@ import {
 } from 'react'
 
 import { GraphDialog } from '@/components/GraphDialog'
+import { SearchPlayer } from '@/components/SearchPlayer'
 import {
   type Algorithm,
+  getLastStep,
   type Graph,
   search,
   type SearchResult
@@ -36,6 +38,7 @@ export const App = () => {
   const [origin, setOrigin] = useState('')
   const [destination, setDestination] = useState('')
   const [result, setResult] = useState<SearchResult | null>(null)
+  const [step, setStep] = useState(1)
   const [error, setError] = useState('')
   const [isDialogOpen, setIsDialogOpen] = useState(false)
 
@@ -68,7 +71,14 @@ export const App = () => {
     if (!graph) return setError('Crie ou carregue um grafo primeiro.')
 
     try {
-      setResult(search(graph, algorithm, origin.trim(), destination.trim()))
+      const newResult = search(
+        graph,
+        algorithm,
+        origin.trim(),
+        destination.trim()
+      )
+      setResult(newResult)
+      setStep(getLastStep(newResult))
     } catch (error) {
       setError(getMessage(error))
     }
@@ -121,34 +131,43 @@ export const App = () => {
           <div className="graph">
             {graph ? (
               <Suspense fallback={<p>Carregando…</p>}>
-                <GraphCanvas graph={graph} result={result} />
+                <GraphCanvas graph={graph} result={result} step={step} />
               </Suspense>
             ) : (
               <img src={placeholder} alt="Nenhum grafo criado" />
             )}
           </div>
 
-          <form onSubmit={handleSearch}>
-            <h2>Informe o Caminho</h2>
-            <div className="fields">
-              <input
-                required
-                aria-label="Origem"
-                placeholder="Origem"
-                value={origin}
-                onChange={(event) => setOrigin(event.target.value)}
+          <div>
+            <form onSubmit={handleSearch}>
+              <h2>Informe o Caminho</h2>
+              <div className="fields">
+                <input
+                  required
+                  aria-label="Origem"
+                  placeholder="Origem"
+                  value={origin}
+                  onChange={(event) => setOrigin(event.target.value)}
+                />
+                <input
+                  required
+                  aria-label="Destino"
+                  placeholder="Destino"
+                  value={destination}
+                  onChange={(event) => setDestination(event.target.value)}
+                />
+              </div>
+              <button type="submit">Buscar</button>
+              {error && <p role="alert">{error}</p>}
+            </form>
+            {result && (
+              <SearchPlayer
+                result={result}
+                step={step}
+                onStepChange={setStep}
               />
-              <input
-                required
-                aria-label="Destino"
-                placeholder="Destino"
-                value={destination}
-                onChange={(event) => setDestination(event.target.value)}
-              />
-            </div>
-            <button type="submit">Buscar</button>
-            {error && <p role="alert">{error}</p>}
-          </form>
+            )}
+          </div>
         </div>
 
         <dl className="results" aria-live="polite">
