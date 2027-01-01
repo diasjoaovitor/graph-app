@@ -2,6 +2,8 @@
 
 Aplicação web que desenha grafos e realiza buscas em largura (BFS) e em profundidade (DFS), mostrando o caminho encontrado, o custo total e a ordem em que os nós foram expandidos.
 
+**[Acesse o app](https://diasjoaovitor.github.io/graph-app/)**
+
 <p align="center">
   <img src=".github/screenshot.png" alt="Graph App com um dígrafo desenhado e o resultado de uma busca" width="700">
 </p>
