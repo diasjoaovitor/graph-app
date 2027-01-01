@@ -1,36 +1,65 @@
 # Graph App
 
+Aplicação web que desenha grafos e realiza buscas em largura (BFS) e em profundidade (DFS), mostrando o caminho encontrado, o custo total e a ordem em que os nós foram expandidos.
+
 <p align="center">
- <img src="https://user-images.githubusercontent.com/43608067/105108005-1774ee00-5a98-11eb-807e-67be03456373.png" width="500">
+  <img src=".github/screenshot.png" alt="Graph App com um dígrafo desenhado e o resultado de uma busca" width="700">
 </p>
 
-## Tecnologias 
+## Tecnologias
 
-* Node.js
-* React.js
-* AntV G6
+- [React](https://react.dev/)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Vite](https://vite.dev/)
+- [AntV G6](https://g6.antv.antgroup.com/en)
+- [Vitest](https://vitest.dev/) e [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/)
+
+## Como usar
+
+1. Clique em **Criar Grafo** e informe a origem e o destino de cada rota. Marque **Dígrafo** para que as rotas tenham direção e **Custo** para atribuir um peso a cada uma.
+2. Escolha o algoritmo, **BFS** ou **DFS**.
+3. Informe a origem e o destino do caminho e clique em **Buscar**.
+
+Os nós do desenho podem ser arrastados.
+
+O BFS encontra o caminho com o menor número de arestas. Nenhum dos dois algoritmos procura o caminho de menor custo: o valor exibido é a soma dos custos do caminho encontrado.
+
+### Carregar de um arquivo
+
+Também é possível carregar um arquivo JSON, como o [grafo de exemplo](examples/grafo.json). A leitura é feita no próprio navegador.
+
+```json
+{
+  "routes": [
+    ["A", "B"],
+    ["B", "C"]
+  ],
+  "cost": [1, 2],
+  "digraph": true
+}
+```
+
+| Campo     | Obrigatório | Descrição                                           |
+| --------- | ----------- | --------------------------------------------------- |
+| `routes`  | Sim         | Lista de pares `[origem, destino]`                  |
+| `cost`    | Não         | Custo de cada rota, na mesma ordem de `routes`      |
+| `digraph` | Não         | `true` para rotas com direção; por padrão é `false` |
 
 ## Como rodar o projeto
 
-* Faça o clone do repositório
+É necessário ter o [Node.js](https://nodejs.org/) 24 instalado.
 
 ```bash
-$ git clone https://github.com/diasjoaovitor/graph-app
+git clone https://github.com/diasjoaovitor/graph-app.git
+cd graph-app
+npm install
+npm run dev
 ```
 
-* Inicie o backend, caso deseje fazer upload de arquivos
-
-```bash
-$ cd graph-app
-$ yarn ou npm i
-$ yarn start ou npm start
-```
-
-* Inicie o frontend
-
-```bash
-$ cd client
-$ yarn ou npm i
-$ yarn start ou npm start
-```
-
+| Comando              | Descrição                                |
+| -------------------- | ---------------------------------------- |
+| `npm run dev`        | Inicia o servidor de desenvolvimento     |
+| `npm run build`      | Verifica os tipos e gera o site estático |
+| `npm run preview`    | Serve localmente o resultado do build    |
+| `npm test`           | Executa os testes                        |
+| `npm run lint:check` | Executa o ESLint                         |
